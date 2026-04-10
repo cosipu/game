@@ -1,0 +1,292 @@
+[
+    {
+        "id": "bencina_subida",
+        "category": "economia",
+        "text": "El ministro propone subir el precio de la bencina para estabilizar las finanzas públicas.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Aceptar aumento",
+                "effect": { "popularidad": -10, "economia": 10, "orden": -5, "crisis": 5 }
+            },
+            {
+                "label": "Rechazar medida",
+                "effect": { "popularidad": 5, "economia": -10, "orden": 5, "crisis": -5 }
+            }
+        ]
+    },
+    {
+        "id": "comunicacion_ministra",
+        "category": "comunicacion",
+        "text": "La ministra vocera no sabe hablar bien en TV.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Mandar a clases de oratoria",
+                "effect": { "popularidad": -5, "economia": 0, "orden": 0, "crisis": 10 }
+            },
+            {
+                "label": "Defenderla públicamente",
+                "effect": { "popularidad": -10, "economia": 0, "orden": 0, "crisis": -20 }
+            }
+        ]
+    },
+    {
+        "id": "recortes_presupuesto",
+        "category": "economia",
+        "text": "Se proponen recortes presupuestarios fuertes.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Aceptar recortes",
+                "effect": { "popularidad": -15, "economia": 15, "orden": -10, "crisis": 0 }
+            },
+            {
+                "label": "Rechazar recortes",
+                "effect": { "popularidad": 10, "economia": -10, "orden": 0, "crisis": 0 }
+            }
+        ]
+    },
+    {
+        "id": "encuestas_caida",
+        "category": "politica",
+        "text": "La popularidad del gobierno está cayendo.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Cambiar estrategia",
+                "effect": { "popularidad": 10, "economia": 0, "orden": -5, "crisis": 0 }
+            },
+            {
+                "label": "Ignorar",
+                "effect": { "popularidad": -10, "economia": 0, "orden": 0, "crisis": 10 }
+            }
+        ]
+    },
+    {
+        "id": "crisis_mediatica",
+        "category": "comunicacion",
+        "text": "Video viral negativo del gobierno.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Control de daños",
+                "effect": { "popularidad": 5, "economia": 0, "orden": -10, "crisis": 10 }
+            },
+            {
+                "label": "Negar todo",
+                "effect": { "popularidad": -10, "economia": 0, "orden": 10, "crisis": -30 }
+            }
+        ]
+    },
+    {
+        "id": "telefono_rojo_feriado",
+        "category": "especial",
+        "text": "El líder decreta feriado obligatorio por razones ideológicas.",
+        "type": "telefono_rojo",
+        "options": [
+            {
+                "label": "Rechazar (alto riesgo)",
+                "effect": { "popularidad": -50, "economia": 0, "orden": 0, "crisis": -50 },
+                "risk": 80
+            },
+            {
+                "label": "Aceptar",
+                "effect": { "popularidad": -20, "economia": -10, "orden": 20, "crisis": -20 }
+            }
+        ]
+    },
+    {
+        "id": "protestas_callejeras",
+        "category": "orden",
+        "text": "Protestas masivas en las calles por medidas impopulares.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Enviar fuerzas del orden",
+                "effect": { "popularidad": -20, "economia": 0, "orden": 15, "crisis": -10 }
+            },
+            {
+                "label": "Dialogar con manifestantes",
+                "effect": { "popularidad": 10, "economia": -5, "orden": -15, "crisis": 5 }
+            }
+        ]
+    },
+    {
+        "id": "corrupcion_detectada",
+        "category": "politica",
+        "text": "Se descubre corrupción en el gabinete ministerial.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Investigar a fondo",
+                "effect": { "popularidad": -5, "economia": 0, "orden": 10, "crisis": -15 }
+            },
+            {
+                "label": "Cubrir el escándalo",
+                "effect": { "popularidad": 0, "economia": 0, "orden": -10, "crisis": 20 }
+            }
+        ]
+    },
+    {
+        "id": "alianza_oposicion",
+        "category": "politica",
+        "text": "La oposición ofrece una alianza estratégica.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Aceptar alianza",
+                "effect": { "popularidad": 15, "economia": 5, "orden": -10, "crisis": 10 }
+            },
+            {
+                "label": "Rechazar oferta",
+                "effect": { "popularidad": -10, "economia": 0, "orden": 5, "crisis": -5 }
+            }
+        ]
+    },
+    {
+        "id": "pandemia_economica",
+        "category": "economia",
+        "text": "La economía global entra en recesión.",
+        "type": "normal",
+        "options": [
+            {
+                "label": "Implementar estímulos",
+                "effect": { "popularidad": 10, "economia": -20, "orden": 0, "crisis": -10 }
+            },
+            {
+                "label": "Política de austeridad",
+                "effect": { "popularidad": -15, "economia": 10, "orden": 5, "crisis": 5 }
+            }
+        ]
+    },
+    {
+        "id": "escandalo_corrupcion",
+        "category": "politica",
+        "text": "EVENTO ESPECIAL: Se descubre corrupción en tu círculo cercano. ¿Cómo manejas la crisis?",
+        "type": "evento_especial",
+        "options": [
+            {
+                "label": "Asumir responsabilidad",
+                "effect": { "popularidad": -20, "economia": 0, "orden": 15, "crisis": -30 },
+                "specialEvent": {
+                    "type": "investigacion",
+                    "delay": 5,
+                    "text": "La investigación revela más corrupción. Pierdes aliados clave.",
+                    "effect": { "popularidad": -15, "economia": 0, "orden": 10, "crisis": -10 }
+                }
+            },
+            {
+                "label": "Culpar a otros",
+                "effect": { "popularidad": -10, "economia": 0, "orden": -10, "crisis": 20 },
+                "specialEvent": {
+                    "type": "contrainvestigacion",
+                    "delay": 3,
+                    "text": "Tus enemigos políticos inician una contra-investigación.",
+                    "effect": { "popularidad": -25, "economia": 0, "orden": -5, "crisis": 15 }
+                }
+            }
+        ]
+    },
+    {
+        "id": "alianza_oposicion_secreta",
+        "category": "politica",
+        "text": "EVENTO ESPECIAL: La oposición te ofrece una alianza secreta para aprobar reformas clave.",
+        "type": "evento_especial",
+        "options": [
+            {
+                "label": "Aceptar alianza secreta",
+                "effect": { "popularidad": 20, "economia": 15, "orden": -10, "crisis": 25 },
+                "specialEvent": {
+                    "type": "filtracion",
+                    "delay": 7,
+                    "text": "La alianza secreta se filtra a la prensa. Escándalo mayor.",
+                    "effect": { "popularidad": -30, "economia": 0, "orden": 0, "crisis": 40 }
+                }
+            },
+            {
+                "label": "Rechazar tajantemente",
+                "effect": { "popularidad": -15, "economia": -10, "orden": 10, "crisis": -20 }
+            }
+        ]
+    },
+    {
+        "id": "reforma_tributaria",
+        "category": "economia",
+        "text": "EVENTO ESPECIAL: Propones una reforma tributaria ambiciosa que afectará a todos los sectores.",
+        "type": "evento_especial",
+        "options": [
+            {
+                "label": "Impuestos progresivos altos",
+                "effect": { "popularidad": -25, "economia": 25, "orden": -15, "crisis": 10 },
+                "specialEvent": {
+                    "type": "protestas_empresariales",
+                    "delay": 4,
+                    "text": "Los empresarios organizan protestas masivas contra los impuestos.",
+                    "effect": { "popularidad": -20, "economia": -10, "orden": -25, "crisis": 15 }
+                }
+            },
+            {
+                "label": "Reducir impuestos a ricos",
+                "effect": { "popularidad": 15, "economia": -15, "orden": 5, "crisis": -5 },
+                "specialEvent": {
+                    "type": "desigualdad_creciente",
+                    "delay": 6,
+                    "text": "La desigualdad social aumenta dramáticamente.",
+                    "effect": { "popularidad": -35, "economia": 10, "orden": -20, "crisis": 30 }
+                }
+            }
+        ]
+    },
+    {
+        "id": "telefono_rojo_cambio_climatico",
+        "category": "especial",
+        "text": "TELÉFONO ROJO: El líder exige medidas drásticas contra el cambio climático que paralizarán la economía.",
+        "type": "telefono_rojo",
+        "options": [
+            {
+                "label": "Rechazar (alto riesgo)",
+                "effect": { "popularidad": -60, "economia": 0, "orden": 0, "crisis": -60 },
+                "risk": 90
+            },
+            {
+                "label": "Implementar medidas extremas",
+                "effect": { "popularidad": -30, "economia": -40, "orden": 30, "crisis": -30 },
+                "specialEvent": {
+                    "type": "catastrofe_ambiental",
+                    "delay": 10,
+                    "text": "Las medidas ambientales causan una crisis energética nacional.",
+                    "effect": { "popularidad": -40, "economia": -50, "orden": -30, "crisis": 50 }
+                }
+            }
+        ]
+    },
+    {
+        "id": "golpe_estado_tentativa",
+        "category": "orden",
+        "text": "EVENTO ESPECIAL: Se rumorea un intento de golpe de estado por parte de militares descontentos.",
+        "type": "evento_especial",
+        "options": [
+            {
+                "label": "Purgar al ejército",
+                "effect": { "popularidad": -20, "economia": -10, "orden": 40, "crisis": 20 },
+                "specialEvent": {
+                    "type": "lealtad_militar",
+                    "delay": 8,
+                    "text": "Los militares purgados inician una rebelión abierta.",
+                    "effect": { "popularidad": -50, "economia": 0, "orden": -80, "crisis": 60 }
+                }
+            },
+            {
+                "label": "Negociar con los golpistas",
+                "effect": { "popularidad": 10, "economia": 0, "orden": -30, "crisis": 40 },
+                "specialEvent": {
+                    "type": "compromiso_secreto",
+                    "delay": 5,
+                    "text": "El compromiso secreto se filtra. Pierdes toda credibilidad.",
+                    "effect": { "popularidad": -60, "economia": 0, "orden": -20, "crisis": 80 }
+                }
+            }
+        ]
+    }
+]
