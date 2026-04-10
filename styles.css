@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
 * {
     margin: 0;
     padding: 0;
@@ -15,13 +17,24 @@
     --text-secondary: #cbd5e1;
     --glass-bg: rgba(30, 41, 59, 0.7);
     --glass-blur: 12px;
+    --pixel-border: 2px solid rgba(255, 255, 255, 0.28);
+    --pixel-shadow: 0 0 0 2px rgba(8, 11, 26, 0.7), 6px 6px 0 rgba(8, 11, 26, 0.85);
 }
 
 html, body {
     width: 100%;
     height: 100%;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.025) 0,
+            rgba(255, 255, 255, 0.025) 2px,
+            transparent 2px,
+            transparent 6px
+        ),
+        linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
     overflow: hidden;
     color: var(--text-primary);
 }
@@ -72,16 +85,18 @@ html, body {
 
 #intro-screen {
     background: linear-gradient(135deg, rgba(10, 14, 39, 0.95) 0%, rgba(26, 31, 58, 0.95) 100%);
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.8rem 0;
 }
 
 .intro-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2.5rem;
-    max-width: 800px;
-    padding: 2rem;
+    display: block;
+    width: min(92vw, 860px);
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1rem 1.2rem 1.1rem;
     text-align: center;
     animation: slideInUp 1s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -98,7 +113,8 @@ html, body {
 }
 
 .intro-title h1 {
-    font-size: 3.5rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(2.5rem, 5vw, 3.4rem);
     font-weight: 900;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -111,23 +127,28 @@ html, body {
 }
 
 .intro-title .subtitle {
-    font-size: 1.2rem;
+    font-size: 1rem;
     color: var(--text-secondary);
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: 2px;
+}
+
+.intro-title {
+    margin-bottom: 0.8rem;
 }
 
 .intro-text {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.65rem;
     background: var(--glass-bg);
     backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 2rem;
-    max-height: 400px;
-    overflow-y: auto;
+    border: var(--pixel-border);
+    border-radius: 2px;
+    box-shadow: var(--pixel-shadow);
+    padding: 1.25rem 1.5rem;
+    overflow: hidden;
+    margin: 0 auto 0.8rem;
     animation: fadeIn 1.2s ease-out 0.3s both;
 }
 
@@ -137,8 +158,8 @@ html, body {
 }
 
 .intro-paragraph {
-    font-size: 1.1rem;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.4;
     color: var(--text-secondary);
     animation: typeWriter 0.5s ease-out forwards;
 }
@@ -183,14 +204,14 @@ html, body {
     width: 100%;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.5), transparent);
-    margin: 1rem 0;
+    margin: 0.45rem 0;
 }
 
 .intro-paragraph.main-objective {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
     color: #60a5fa;
     font-weight: 700;
-    margin-top: 1rem;
+    margin-top: 0.2rem;
 }
 
 .intro-paragraph.final-line {
@@ -199,19 +220,21 @@ html, body {
 }
 
 .start-button {
-    padding: 1rem 3rem;
-    font-size: 1.1rem;
+    font-family: 'Press Start 2P', monospace;
+    padding: 0.85rem 2.2rem;
+    font-size: 0.62rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 2px;
     background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
     color: white;
-    border: none;
-    border-radius: 8px;
+    border: var(--pixel-border);
+    border-radius: 2px;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 32px rgba(96, 165, 250, 0.3);
+    box-shadow: var(--pixel-shadow);
     animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s both;
+    margin-top: 0.7rem;
 }
 
 .start-button:hover {
@@ -227,6 +250,7 @@ html, body {
     font-size: 0.9rem;
     color: var(--text-secondary);
     opacity: 0.7;
+    margin-top: 0.6rem;
     animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.7s both;
 }
 
@@ -234,28 +258,31 @@ html, body {
 
 #game-screen {
     flex-direction: column;
-    padding: 0.75rem;
+    align-items: center;
+    width: 100%;
+    padding: clamp(0.5rem, 1.2vw, 1rem);
     justify-content: space-between;
     overflow: hidden;
-    gap: 0.75rem;
+    gap: clamp(0.5rem, 1vh, 0.9rem);
 }
 
 .hud-container {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.75rem;
-    margin-bottom: 0.5rem;
     width: 100%;
-    max-width: 1000px;
+    max-width: 980px;
     margin-left: auto;
     margin-right: auto;
+    flex-shrink: 0;
 }
 
 .hud-item {
     background: var(--glass-bg);
     backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
+    border: var(--pixel-border);
+    border-radius: 2px;
+    box-shadow: var(--pixel-shadow);
     padding: 0.65rem;
     display: flex;
     flex-direction: column;
@@ -263,7 +290,8 @@ html, body {
 }
 
 .hud-label {
-    font-size: 0.8rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.42rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--text-secondary);
@@ -345,31 +373,33 @@ html, body {
 /* ============= CARD CONTAINER ============= */
 
 .card-container {
-    flex: 0 0 auto;
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 600px;
+    max-width: 900px;
     perspective: 1000px;
     margin: 0 auto;
-    max-height: 55vh;
 }
 
 #card {
     width: 100%;
-    max-width: 550px;
+    max-width: 640px;
+    min-height: 300px;
+    height: clamp(360px, 60vh, 640px);
     background: var(--glass-bg);
     backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    padding: 1.4rem 1.2rem;
+    border: var(--pixel-border);
+    border-radius: 2px;
+    padding: 1.5rem 1.3rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: grab;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--pixel-shadow);
     touch-action: none;
     animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -409,6 +439,16 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.card-image {
+    width: 100%;
+    flex: 1;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    min-height: 0;
+    image-rendering: pixelated;
 }
 
 #card-hint {
@@ -458,18 +498,20 @@ html, body {
     justify-content: center;
     flex-wrap: wrap;
     width: 100%;
+    margin-top: auto;
 }
 
 .card-btn {
+    font-family: 'Press Start 2P', monospace;
     min-width: 110px;
     flex: 1 1 calc(50% - 0.5rem);
-    padding: 0.8rem 0.85rem;
-    font-size: 0.9rem;
+    padding: 0.65rem 0.7rem;
+    font-size: 0.46rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    border: none;
-    border-radius: 8px;
+    border: var(--pixel-border);
+    border-radius: 2px;
     cursor: pointer;
     transition: all 0.3s ease;
     backdrop-filter: blur(8px);
@@ -564,6 +606,7 @@ html, body {
 }
 
 .end-title {
+    font-family: 'Press Start 2P', monospace;
     font-size: 2.5rem;
     font-weight: 900;
     letter-spacing: 2px;
@@ -584,8 +627,9 @@ html, body {
     gap: 1rem;
     background: var(--glass-bg);
     backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
+    border: var(--pixel-border);
+    border-radius: 2px;
+    box-shadow: var(--pixel-shadow);
     padding: 2rem;
     width: 100%;
 }
@@ -612,7 +656,7 @@ html, body {
     border: 1px solid rgba(239, 68, 68, 0.4);
     color: #fca5a5;
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: 2px;
     font-size: 0.95rem;
     max-width: 100%;
     word-wrap: break-word;
@@ -623,18 +667,19 @@ html, body {
 }
 
 .restart-button {
+    font-family: 'Press Start 2P', monospace;
     padding: 1rem 2.5rem;
-    font-size: 1rem;
+    font-size: 0.58rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
     background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
     color: white;
-    border: none;
-    border-radius: 8px;
+    border: var(--pixel-border);
+    border-radius: 2px;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 32px rgba(96, 165, 250, 0.3);
+    box-shadow: var(--pixel-shadow);
 }
 
 .restart-button:hover {
@@ -645,6 +690,11 @@ html, body {
 /* ============= RESPONSIVE DESIGN ============= */
 
 @media (max-width: 768px) {
+    .intro-content {
+        width: min(95vw, 760px);
+        padding: 0.9rem;
+    }
+
     .intro-title h1 {
         font-size: 2.5rem;
     }
@@ -654,17 +704,18 @@ html, body {
     }
 
     .intro-text {
-        max-height: 350px;
+        padding: 1rem;
+        overflow: hidden;
     }
 
     .intro-paragraph {
-        font-size: 1rem;
+        font-size: 0.9rem;
+        line-height: 1.35;
     }
 
     .hud-container {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 0.6rem;
-        margin-bottom: 0.5rem;
     }
 
     .hud-item {
@@ -672,14 +723,14 @@ html, body {
     }
 
     .card-container {
-        max-width: 95%;
-        max-height: 58vh;
+        max-width: 100%;
     }
 
     #card {
         max-width: 100%;
-        padding: 1.6rem 1.3rem;
-        max-height: 58vh;
+        height: clamp(300px, 56vh, 520px);
+        min-height: 280px;
+        padding: 1.1rem 0.95rem;
     }
 
     #card-text {
@@ -691,8 +742,8 @@ html, body {
     }
 
     .card-btn {
-        padding: 0.75rem 0.8rem;
-        font-size: 0.88rem;
+        padding: 0.55rem 0.6rem;
+        font-size: 0.44rem;
         min-width: 95px;
     }
 
@@ -706,9 +757,14 @@ html, body {
 }
 
 @media (max-width: 480px) {
+    #game-screen {
+        padding: 0.5rem;
+        gap: 0.5rem;
+    }
+
     .intro-content {
-        gap: 1.5rem;
-        padding: 1.5rem;
+        width: 96vw;
+        padding: 0.6rem;
     }
 
     .intro-title h1 {
@@ -720,14 +776,29 @@ html, body {
     }
 
     .intro-text {
-        padding: 1.5rem;
-        max-height: 300px;
+        padding: 0.85rem;
+        overflow: hidden;
+    }
+
+    .intro-paragraph {
+        font-size: 0.84rem;
+        line-height: 1.28;
+    }
+
+    .intro-paragraph.main-objective {
+        font-size: 0.95rem;
+    }
+
+    .start-button {
+        width: 100%;
+        max-width: 320px;
+        padding: 0.75rem 1rem;
+        font-size: 0.92rem;
     }
 
     .hud-container {
         grid-template-columns: repeat(2, 1fr);
         gap: 0.4rem;
-        margin-bottom: 0.5rem;
         width: 100%;
         max-width: 100%;
     }
@@ -746,13 +817,12 @@ html, body {
 
     .card-container {
         max-width: 100%;
-        max-height: 55vh;
     }
 
     #card {
-        aspect-ratio: 9/14;
-        padding: 1.25rem 0.85rem;
-        max-height: 55vh;
+        height: clamp(250px, 50vh, 400px);
+        min-height: 240px;
+        padding: 0.8rem 0.65rem;
         margin: 0 0.3rem;
     }
 
@@ -771,13 +841,13 @@ html, body {
     }
 
     #card-buttons {
-        gap: 0.45rem;
+        gap: 0.35rem;
         margin-top: auto;
     }
 
     .card-btn {
-        padding: 0.65rem 0.55rem;
-        font-size: 0.75rem;
+        padding: 0.45rem 0.4rem;
+        font-size: 0.4rem;
         min-width: 75px;
         flex: 1 1 calc(50% - 0.25rem);
         letter-spacing: 0.3px;

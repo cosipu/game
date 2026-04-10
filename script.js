@@ -8,6 +8,13 @@ let gameState = {
     imagen: 50,  // Mapped from "crisis" field in JSON
     day: 1,
     record: localStorage.getItem('reignsRecord') || 0,
+    recentCardIds: [],
+    criticalEventTriggered: {
+        popularidad: false,
+        economia: false,
+        orden: false,
+        imagen: false
+    },
     gameActive: false,
     handlingChoice: false
 };
@@ -104,6 +111,13 @@ function startGame() {
         imagen: 50,
         day: 1,
         record: localStorage.getItem('reignsRecord') || 0,
+        recentCardIds: [],
+        criticalEventTriggered: {
+            popularidad: false,
+            economia: false,
+            orden: false,
+            imagen: false
+        },
         gameActive: true,
         handlingChoice: false
     };
@@ -115,6 +129,13 @@ function startGame() {
 
 function getNextCard() {
     if (!gameState.gameActive) return;
+
+    const criticalEventCard = getCriticalEventCard();
+    if (criticalEventCard) {
+        currentCard = criticalEventCard;
+        renderCard();
+        return;
+    }
     
     const normalCards = cards.filter(c => c.type === 'normal');
     const telefonoRojoCards = cards.filter(c => c.type === 'telefono_rojo');
@@ -124,7 +145,7 @@ function getNextCard() {
     
     // 10% chance for telefono_rojo after day 5
     if (rand < 0.1 && gameState.day > 5 && telefonoRojoCards.length > 0) {
-        selectedCard = telefonoRojoCards[Math.floor(Math.random() * telefonoRojoCards.length)];
+        selectedCard = selectCardWithLowRepetition(telefonoRojoCards);
         
         // Apply special telefono_rojo animation to HUD
         huddisplayFrame = () => {
@@ -135,11 +156,119 @@ function getNextCard() {
         };
         huddisplayFrame();
     } else {
-        selectedCard = normalCards[Math.floor(Math.random() * normalCards.length)];
+        selectedCard = selectCardWithLowRepetition(normalCards);
     }
     
     currentCard = selectedCard;
+    trackRecentCard(currentCard.id);
     renderCard();
+}
+
+function selectCardWithLowRepetition(cardPool) {
+    if (!cardPool.length) return null;
+
+    const filteredPool = cardPool.filter(card => !gameState.recentCardIds.includes(card.id));
+    const source = filteredPool.length ? filteredPool : cardPool;
+    return source[Math.floor(Math.random() * source.length)];
+}
+
+function trackRecentCard(cardId) {
+    if (!cardId) return;
+    gameState.recentCardIds.push(cardId);
+    const maxRecent = 5;
+    if (gameState.recentCardIds.length > maxRecent) {
+        gameState.recentCardIds.shift();
+    }
+}
+
+function getCriticalEventCard() {
+    // Reset triggers when metrics are no longer in critical zone.
+    if (gameState.popularidad > 30) gameState.criticalEventTriggered.popularidad = false;
+    if (gameState.economia > 30) gameState.criticalEventTriggered.economia = false;
+    if (gameState.orden > 30) gameState.criticalEventTriggered.orden = false;
+    if (gameState.imagen > 30) gameState.criticalEventTriggered.imagen = false;
+
+    if (gameState.popularidad < 20 && !gameState.criticalEventTriggered.popularidad) {
+        gameState.criticalEventTriggered.popularidad = true;
+        return {
+            id: 'evento_critico_popularidad',
+            category: 'critico',
+            type: 'normal',
+            text: 'Tu popularidad está bajo 20%. Estás perdiendo apoyo y el gobierno se tambalea.',
+            options: [
+                {
+                    label: 'Lanzar agenda social urgente',
+                    effect: { popularidad: 10, economia: -5, orden: 2, crisis: -4 }
+                },
+                {
+                    label: 'Culpar a la oposición públicamente',
+                    effect: { popularidad: -3, economia: 0, orden: 4, crisis: 6 }
+                }
+            ]
+        };
+    }
+
+    if (gameState.economia < 20 && !gameState.criticalEventTriggered.economia) {
+        gameState.criticalEventTriggered.economia = true;
+        return {
+            id: 'evento_critico_economia',
+            category: 'critico',
+            type: 'normal',
+            text: 'La economía cayó bajo 20%. Hay inflación y muchas familias ya no tienen cómo comer.',
+            options: [
+                {
+                    label: 'Subsidio alimentario temporal',
+                    effect: { popularidad: 6, economia: 9, orden: 1, crisis: -3 }
+                },
+                {
+                    label: 'Ajuste fiscal agresivo',
+                    effect: { popularidad: -6, economia: 7, orden: -4, crisis: 5 }
+                }
+            ]
+        };
+    }
+
+    if (gameState.orden < 20 && !gameState.criticalEventTriggered.orden) {
+        gameState.criticalEventTriggered.orden = true;
+        return {
+            id: 'evento_critico_orden',
+            category: 'critico',
+            type: 'normal',
+            text: 'El orden público está bajo 20%. La gente salió a marchar y hay disturbios en varias ciudades.',
+            options: [
+                {
+                    label: 'Abrir mesa de diálogo nacional',
+                    effect: { popularidad: 5, economia: -3, orden: 9, crisis: -4 }
+                },
+                {
+                    label: 'Desplegar control policial total',
+                    effect: { popularidad: -5, economia: -2, orden: 11, crisis: 6 }
+                }
+            ]
+        };
+    }
+
+    if (gameState.imagen < 20 && !gameState.criticalEventTriggered.imagen) {
+        gameState.criticalEventTriggered.imagen = true;
+        return {
+            id: 'evento_critico_crisis_politica',
+            category: 'critico',
+            type: 'normal',
+            text: 'Tu imagen política está bajo 20%. Medios y redes exigen responsables y cambios inmediatos.',
+            options: [
+                {
+                    label: 'Cambio de gabinete y mea culpa',
+                    effect: { popularidad: 4, economia: -3, orden: 2, crisis: 10 }
+                },
+                {
+                    label: 'Mantener el rumbo sin ceder',
+                    effect: { popularidad: -5, economia: 0, orden: 4, crisis: -9 }
+                }
+            ]
+        };
+    }
+
+    return null;
 }
 
 // ============= CARD RENDERING =============
@@ -155,9 +284,25 @@ function renderCard() {
         cardElement.style.opacity = '1';
     }, 50);
     
-    // Content
-    cardText.textContent = currentCard.text;
-    cardHint.textContent = currentCard.hint || '';
+    // Remove existing card image if any
+    const existingImg = cardElement.querySelector('.card-image');
+    if (existingImg) existingImg.remove();
+
+    if (currentCard.image) {
+        // Show image, hide text
+        cardText.style.display = 'none';
+        const img = document.createElement('img');
+        img.src = currentCard.image;
+        img.className = 'card-image';
+        img.alt = currentCard.text;
+        cardElement.querySelector('.card-inner').insertBefore(img, cardText);
+    } else {
+        // Show text, no image
+        cardText.style.display = '';
+        cardText.textContent = currentCard.text;
+    }
+    
+    cardHint.textContent = currentCard.hint || 'Arrastra para ver las consecuencias';
     
     // Buttons
     if (currentCard.options && currentCard.options.length >= 2) {
@@ -193,12 +338,15 @@ function drag(e) {
         if (deltaX > 0) {
             swipeIndicator.querySelector('.left').style.opacity = '0.3';
             swipeIndicator.querySelector('.right').style.opacity = Math.min(deltaX / 150, 1);
+            cardHint.textContent = buildChoicePreview(1);
         } else {
             swipeIndicator.querySelector('.right').style.opacity = '0.3';
             swipeIndicator.querySelector('.left').style.opacity = Math.min(-deltaX / 150, 1);
+            cardHint.textContent = buildChoicePreview(0);
         }
     } else {
         swipeIndicator.classList.remove('visible');
+        cardHint.textContent = currentCard?.hint || 'Arrastra para ver las consecuencias';
     }
     
     e.preventDefault();
@@ -219,7 +367,35 @@ function endDrag(e) {
         // Reset
         cardElement.style.transform = 'translateX(0) rotateZ(0)';
         swipeIndicator.classList.remove('visible');
+        cardHint.textContent = currentCard?.hint || 'Arrastra para ver las consecuencias';
     }
+}
+
+function buildChoicePreview(optionIndex) {
+    if (!currentCard?.options?.[optionIndex]?.effect) return 'Sin datos de impacto';
+
+    const effect = currentCard.options[optionIndex].effect;
+    const metricNames = {
+        popularidad: 'popularidad',
+        economia: 'economía',
+        orden: 'orden',
+        crisis: 'crisis política'
+    };
+
+    const ups = [];
+    const downs = [];
+
+    Object.entries(effect).forEach(([key, value]) => {
+        if (value > 0) ups.push(metricNames[key] || key);
+        if (value < 0) downs.push(metricNames[key] || key);
+    });
+
+    if (!ups.length && !downs.length) return 'Impacto neutral';
+
+    const parts = [];
+    if (ups.length) parts.push(`Sube ${ups.join(', ')}`);
+    if (downs.length) parts.push(`Baja ${downs.join(', ')}`);
+    return parts.join(' | ');
 }
 
 // ============= CHOICE HANDLING =============
@@ -283,32 +459,32 @@ function checkGameOver() {
     if (gameState.popularidad <= 0) {
         endGameWithReason(
             'Derrota Electoral',
-            'Tu popularidad se desplomó completamente.',
-            `Tu popularidad cayó a 0%. El pueblo te rechaza totalmente.`
+            'Perdiste por popularidad.',
+            `Tu popularidad llegó a 0%. La gente te dio la espalda y el gobierno quedó sin apoyo social.`
         );
         return true;
     }
     if (gameState.economia <= 0) {
         endGameWithReason(
             'Colapso Económico',
-            'La economía del país se desmoronó.',
-            `La economía alcanzó 0%. El sistema financiero está en ruinas.`
+            'Perdiste por economía.',
+            `La economía se fue a la mierda: cayó a 0% y el país entró en crisis financiera total.`
         );
         return true;
     }
     if (gameState.orden <= 0) {
         endGameWithReason(
             'Caos Social',
-            'El orden público colapsó completamente.',
-            `El orden público llegó a 0%. Las calles están en guerra.`
+            'Perdiste por orden público.',
+            `El orden llegó a 0%. Se perdió el control de las calles y estalló el caos social.`
         );
         return true;
     }
     if (gameState.imagen <= 0) {
         endGameWithReason(
-            'Cancelación Total',
-            'Los medios y las redes te han cancelado completamente.',
-            `Medios & Crisis llegó a 0%. Eres el político más despreciado de la historia.`
+            'Crisis Política Total',
+            'Perdiste por crisis política y mediática.',
+            `Medios & Crisis llegó a 0%. La presión política y mediática se volvió inmanejable.`
         );
         return true;
     }
@@ -318,7 +494,8 @@ function checkGameOver() {
         endGameWithReason(
             'Reelección Aplastante',
             '¡Ganaste las elecciones por abrumadora mayoría!',
-            `Tu popularidad chegó a 100%. Eres una leyenda política.`
+            `Tu popularidad llegó a 100%. Eres una leyenda política.`,
+            false
         );
         return true;
     }
@@ -326,7 +503,8 @@ function checkGameOver() {
         endGameWithReason(
             'Milagro Económico',
             'Chile es ahora una potencia económica mundial.',
-            `La economía alcanzó 100%. Todos hablan del "modelo chileno".`
+            `La economía alcanzó 100%. Todos hablan del "modelo chileno".`,
+            false
         );
         return true;
     }
@@ -334,25 +512,17 @@ function checkGameOver() {
         endGameWithReason(
             'Control Totalitario',
             'La sociedad está perfectamente bajo control.',
-            `El orden público alcanzó 100%. Nadie cuestiona tu autoridad.`
+            `El orden público alcanzó 100%. Nadie cuestiona tu autoridad.`,
+            false
         );
         return true;
     }
-    if (gameState.imagen >= 100) {
-        endGameWithReason(
-            'Imagen Restaurada',
-            'Los medios vuelven a adorarte.',
-            `Medios & Crisis llegó a 100%. La prensa está completamente de tu lado.`
-        );
-        return true;
-    }
-    
     return false;
 }
 
 // ============= END GAME =============
 
-function endGameWithReason(title, description, detailedReason) {
+function endGameWithReason(title, description, detailedReason, isLoss = true) {
     gameState.gameActive = false;
     
     if (gameState.day > gameState.record) {
@@ -362,7 +532,9 @@ function endGameWithReason(title, description, detailedReason) {
     
     document.getElementById('end-title').textContent = title;
     document.getElementById('end-description').textContent = description;
-    document.getElementById('end-reason').textContent = detailedReason;
+    document.getElementById('end-reason').textContent = isLoss
+        ? `Motivo de derrota: ${detailedReason}`
+        : `Resultado final: ${detailedReason}`;
     document.getElementById('end-reason').classList.remove('hidden');
     document.getElementById('final-days').textContent = gameState.day;
     document.getElementById('record').textContent = gameState.record;

@@ -3,15 +3,16 @@
     "id": "vocera_comunicacion_deficiente",
     "category": "comunicacion",
     "text": "La ministra vocera del gobierno no logra comunicarse claramente en entrevistas públicas y genera confusión en la prensa.",
+    "image": "img/calila.png",
     "type": "normal",
     "options": [
       {
         "label": "Mandarla a clases de oratoria",
-        "effect": { "popularidad": 10, "economia": -5, "orden": 0, "crisis": -10 }
+        "effect": { "popularidad": 6, "economia": 0, "orden": 0, "crisis": -6 }
       },
       {
         "label": "Defender su estilo comunicacional",
-        "effect": { "popularidad": -10, "economia": 0, "orden": 5, "crisis": 10 }
+        "effect": { "popularidad": -6, "economia": 0, "orden": 0, "crisis": 6 }
       }
     ]
   },
@@ -20,15 +21,16 @@
     "id": "delincuencia_aumento_real",
     "category": "seguridad",
     "text": "Los medios reportan un aumento sostenido de la delincuencia en zonas urbanas.",
+    "image": "img/meza.png",
     "type": "normal",
     "options": [
       {
         "label": "Estado de emergencia permanente",
-        "effect": { "popularidad": 10, "economia": -10, "orden": 20, "crisis": 10 }
+        "effect": { "popularidad": 0, "economia": -6, "orden": 8, "crisis": 6 }
       },
       {
         "label": "Plan social de prevención",
-        "effect": { "popularidad": 5, "economia": -5, "orden": 5, "crisis": -10 }
+        "effect": { "popularidad": 4, "economia": -4, "orden": 4, "crisis": -6 }
       }
     ]
   },
@@ -37,15 +39,16 @@
     "id": "zanja_norte_fallas",
     "category": "infraestructura",
     "text": "El megaproyecto de la zanja en el norte no avanza según lo planificado y enfrenta críticas por ineficiencia.",
+    "image": "img/zanja.png",
     "type": "normal",
     "options": [
       {
         "label": "Aumentar presupuesto de emergencia",
-        "effect": { "economia": -15, "orden": 10, "popularidad": 5, "crisis": 10 }
+        "effect": { "economia": -8, "orden": 6, "popularidad": -3, "crisis": 5 }
       },
       {
         "label": "Congelar proyecto",
-        "effect": { "economia": 10, "orden": -10, "popularidad": -5, "crisis": -10 }
+        "effect": { "economia": 2, "orden": -6, "popularidad": 3, "crisis": -5 }
       }
     ]
   },
@@ -54,15 +57,16 @@
     "id": "agresion_ministra_estudiantes",
     "category": "crisis_social",
     "text": "Una ministra del gobierno fue agredida e insultada por un grupo de estudiantes durante una visita oficial a una universidad.",
+    "image": "img/pelea.png",
     "type": "normal",
     "options": [
       {
         "label": "Presentar querella y endurecer seguridad",
-        "effect": { "orden": 20, "popularidad": 10, "crisis": 10, "economia": -5 }
+        "effect": { "orden": 8, "popularidad": -6, "crisis": 5, "economia": -3 }
       },
       {
         "label": "Llamar al diálogo con estudiantes",
-        "effect": { "popularidad": 10, "orden": -10, "crisis": -10, "economia": 0 }
+        "effect": { "popularidad": 6, "orden": 4, "crisis": -5, "economia": 0 }
       }
     ]
   },
@@ -71,15 +75,16 @@
     "id": "crisis_seguridad_nacional",
     "category": "seguridad",
     "text": "El aumento de homicidios genera presión política sobre el gobierno.",
+    "image": "img/homicidios.png",
     "type": "normal",
     "options": [
       {
         "label": "Militarizar zonas críticas",
-        "effect": { "orden": 25, "popularidad": 5, "crisis": 10, "economia": -10 }
+        "effect": { "orden": 10, "popularidad": -4, "crisis": 6, "economia": -6 }
       },
       {
         "label": "Reforma policial estructural",
-        "effect": { "popularidad": 10, "orden": 5, "economia": -10, "crisis": -10 }
+        "effect": { "popularidad": 6, "orden": 4, "economia": -6, "crisis": -6 }
       }
     ]
   },
@@ -87,16 +92,17 @@
   {
     "id": "crisis_redes_sociales",
     "category": "comunicacion",
-    "text": "Un video viral muestra una mala respuesta del gobierno y se vuelve tendencia nacional.",
+    "text": "Un video viral muestra al presidente besandose con la vocera de gobierno y se vuelve tendencia nacional.",
+    "image": "img/redes_sociales.png",
     "type": "normal",
     "options": [
       {
         "label": "Campaña de control de daños",
-        "effect": { "crisis": -15, "popularidad": 10, "economia": -5, "orden": 0 }
+        "effect": { "crisis": -8, "popularidad": 6, "economia": 0, "orden": 0 }
       },
       {
         "label": "Ignorar redes sociales",
-        "effect": { "crisis": 15, "popularidad": -10, "orden": 5, "economia": 0 }
+        "effect": { "crisis": 8, "popularidad": -6, "orden": 0, "economia": 0 }
       }
     ]
   },
@@ -105,15 +111,16 @@
     "id": "tension_gobierno_interno",
     "category": "politica",
     "text": "Surgen divisiones internas entre ministros por diferencias de estrategia política.",
+    "image": "img/ratas.png",
     "type": "normal",
     "options": [
       {
         "label": "Reorganizar gabinete",
-        "effect": { "orden": 10, "popularidad": 5, "economia": -10, "crisis": 5 }
+        "effect": { "orden": 6, "popularidad": 3, "economia": 0, "crisis": 3 }
       },
       {
         "label": "Mantener estructura actual",
-        "effect": { "orden": -10, "popularidad": -5, "economia": 5, "crisis": 10 }
+        "effect": { "orden": -6, "popularidad": -3, "economia": 0, "crisis": 6 }
       }
     ]
   },
@@ -122,15 +129,16 @@
     "id": "criticas_zanja_proyecto",
     "category": "infraestructura",
     "text": "Expertos critican la zanja del norte por impacto ambiental y bajo resultado práctico.",
+    "image": "img/migrantes.png",
     "type": "normal",
     "options": [
       {
         "label": "Continuar sin cambios",
-        "effect": { "orden": 10, "economia": -10, "popularidad": -5, "crisis": 10 }
+        "effect": { "orden": 6, "economia": -6, "popularidad": -3, "crisis": 5 }
       },
       {
         "label": "Rediseñar el proyecto",
-        "effect": { "orden": -5, "economia": -15, "popularidad": 10, "crisis": -10 }
+        "effect": { "orden": -3, "economia": -8, "popularidad": 6, "crisis": -5 }
       }
     ]
   },
@@ -139,15 +147,288 @@
     "id": "vocera_entrenamiento",
     "category": "comunicacion",
     "text": "Se propone enviar a la vocera del gobierno a entrenamiento intensivo de comunicación política.",
+    "image": "img/sedini.png",
     "type": "normal",
     "options": [
       {
         "label": "Aceptar entrenamiento",
-        "effect": { "popularidad": 15, "crisis": -10, "economia": -5, "orden": 0 }
+        "effect": { "popularidad": 8, "crisis": -6, "economia": 0, "orden": 0 }
       },
       {
         "label": "Negarse por imagen de autoridad",
-        "effect": { "popularidad": -10, "crisis": 10, "orden": 5, "economia": 0 }
+        "effect": { "popularidad": -6, "crisis": 6, "orden": 0, "economia": 0 }
+      }
+    ]
+  },
+
+  {
+    "id": "paro_camioneros_ruta_norte",
+    "category": "transporte",
+    "text": "Un paro de camioneros bloquea rutas estratégicas del norte y afecta el abastecimiento nacional.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Negociar subsidio al combustible",
+        "effect": { "popularidad": 4, "economia": -6, "orden": 5, "crisis": -3 }
+      },
+      {
+        "label": "Aplicar ley de seguridad interior",
+        "effect": { "popularidad": -4, "economia": -2, "orden": 6, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "alza_tarifas_electricas",
+    "category": "energia",
+    "text": "El alza de tarifas eléctricas provoca malestar en hogares y pymes a nivel nacional.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Congelar tarifas por 6 meses",
+        "effect": { "popularidad": 6, "economia": -5, "orden": 1, "crisis": -2 }
+      },
+      {
+        "label": "Mantener ajuste gradual",
+        "effect": { "popularidad": -4, "economia": 3, "orden": -1, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "huelga_profesores_nacional",
+    "category": "educacion",
+    "text": "El gremio docente convoca a una huelga nacional por mejoras salariales y de infraestructura escolar.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Ofrecer acuerdo escalonado",
+        "effect": { "popularidad": 5, "economia": -4, "orden": 3, "crisis": -3 }
+      },
+      {
+        "label": "Descontar días no trabajados",
+        "effect": { "popularidad": -5, "economia": 2, "orden": -2, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "colapso_hospital_publico",
+    "category": "salud",
+    "text": "Un hospital público colapsa en urgencias y se vuelve símbolo de la crisis del sistema de salud.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Inyección extraordinaria de recursos",
+        "effect": { "popularidad": 6, "economia": -6, "orden": 2, "crisis": -4 }
+      },
+      {
+        "label": "Externalizar servicios críticos",
+        "effect": { "popularidad": -3, "economia": 2, "orden": 2, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "filtracion_chat_ministros",
+    "category": "politica",
+    "text": "Se filtran chats entre ministros con críticas internas y burlas a la oposición.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Aceptar responsabilidad y pedir disculpas",
+        "effect": { "popularidad": 3, "economia": 0, "orden": 1, "crisis": -6 }
+      },
+      {
+        "label": "Denunciar operación comunicacional",
+        "effect": { "popularidad": -3, "economia": 0, "orden": 2, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "incendios_forestales_sur",
+    "category": "emergencia",
+    "text": "Los incendios forestales en el sur avanzan rápido y exigen coordinación nacional urgente.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Decretar emergencia total",
+        "effect": { "popularidad": 4, "economia": -5, "orden": 4, "crisis": -2 }
+      },
+      {
+        "label": "Delegar en gobiernos regionales",
+        "effect": { "popularidad": -2, "economia": -1, "orden": -3, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "debate_reforma_previsional",
+    "category": "economia",
+    "text": "La reforma previsional entra en fase decisiva y divide al Congreso y a la ciudadanía.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Impulsar acuerdo transversal",
+        "effect": { "popularidad": 5, "economia": -3, "orden": 3, "crisis": -3 }
+      },
+      {
+        "label": "Forzar proyecto original",
+        "effect": { "popularidad": -4, "economia": 1, "orden": -2, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "escandalo_licitaciones_mop",
+    "category": "corrupcion",
+    "text": "Una investigación periodística cuestiona licitaciones del MOP por posibles conflictos de interés.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Abrir auditoría independiente",
+        "effect": { "popularidad": 4, "economia": -2, "orden": 2, "crisis": -5 }
+      },
+      {
+        "label": "Cerrar filas y negar irregularidades",
+        "effect": { "popularidad": -5, "economia": 0, "orden": 1, "crisis": 6 }
+      }
+    ]
+  },
+
+  {
+    "id": "protestas_universitarias_arancel",
+    "category": "educacion",
+    "text": "Universitarios protestan por alza de aranceles y reducción de becas estatales.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Anunciar mesa con rectores y estudiantes",
+        "effect": { "popularidad": 4, "economia": -3, "orden": 2, "crisis": -3 }
+      },
+      {
+        "label": "Priorizar disciplina en campus",
+        "effect": { "popularidad": -3, "economia": 0, "orden": 4, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "presion_tipo_cambio",
+    "category": "economia",
+    "text": "La volatilidad del tipo de cambio encarece importaciones y genera temor inflacionario.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Coordinar paquete antiinflación",
+        "effect": { "popularidad": 3, "economia": 4, "orden": 1, "crisis": -2 }
+      },
+      {
+        "label": "Dejar ajuste al mercado",
+        "effect": { "popularidad": -4, "economia": 2, "orden": -1, "crisis": 3 }
+      }
+    ]
+  },
+
+  {
+    "id": "conflicto_mapuche_escalada",
+    "category": "seguridad",
+    "text": "En la Macrozona Sur se registran nuevos atentados y aumenta la presión por una respuesta estatal.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Plan mixto: seguridad + inversión local",
+        "effect": { "popularidad": 4, "economia": -4, "orden": 5, "crisis": -2 }
+      },
+      {
+        "label": "Solo estrategia de control",
+        "effect": { "popularidad": -3, "economia": -2, "orden": 6, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "caida_aprobacion_internacional",
+    "category": "diplomacia",
+    "text": "Medios internacionales cuestionan el tono del gobierno y cae la percepción externa del país.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Gira diplomática y vocería moderada",
+        "effect": { "popularidad": 2, "economia": -2, "orden": 1, "crisis": -5 }
+      },
+      {
+        "label": "Mantener línea confrontacional",
+        "effect": { "popularidad": -3, "economia": 0, "orden": 1, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "desabastecimiento_farmacos",
+    "category": "salud",
+    "text": "Se reporta desabastecimiento intermitente de fármacos en la red pública y privada.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Compra extraordinaria centralizada",
+        "effect": { "popularidad": 5, "economia": -4, "orden": 2, "crisis": -3 }
+      },
+      {
+        "label": "Racionamiento temporal por regiones",
+        "effect": { "popularidad": -4, "economia": 1, "orden": -2, "crisis": 4 }
+      }
+    ]
+  },
+
+  {
+    "id": "reforma_tributaria_trabada",
+    "category": "economia",
+    "text": "La reforma tributaria se traba en el Congreso y crece la incertidumbre fiscal.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Negociar texto acotado",
+        "effect": { "popularidad": 3, "economia": 3, "orden": 2, "crisis": -2 }
+      },
+      {
+        "label": "Escalar conflicto político",
+        "effect": { "popularidad": -3, "economia": -1, "orden": -1, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "fallo_judicial_controversial",
+    "category": "institucional",
+    "text": "Un fallo judicial de alto impacto provoca tensión entre poderes del Estado.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Respetar fallo y bajar tensión",
+        "effect": { "popularidad": 2, "economia": 0, "orden": 2, "crisis": -4 }
+      },
+      {
+        "label": "Impugnar públicamente el fallo",
+        "effect": { "popularidad": -2, "economia": 0, "orden": -2, "crisis": 5 }
+      }
+    ]
+  },
+
+  {
+    "id": "protesta_pensiones_bajas",
+    "category": "social",
+    "text": "Adultos mayores marchan en todo el país por el bajo monto de las pensiones.",
+    "type": "normal",
+    "options": [
+      {
+        "label": "Bono extraordinario inmediato",
+        "effect": { "popularidad": 6, "economia": -5, "orden": 2, "crisis": -3 }
+      },
+      {
+        "label": "Prometer solución gradual",
+        "effect": { "popularidad": -3, "economia": 1, "orden": -1, "crisis": 4 }
       }
     ]
   }
