@@ -1,92 +1,178 @@
-// Sistema de cartas
+// ============= GAME STATE & INITIALIZATION =============
+
 let cards = [];
-
-// Cargar cartas desde JSON
-async function loadCards() {
-    try {
-        const response = await fetch('cards.json');
-        cards = await response.json();
-    } catch (error) {
-        console.error('Error cargando cartas:', error);
-        // Fallback con cartas básicas
-        cards = [
-            {
-                "id": "fallback",
-                "category": "politica",
-                "text": "Error cargando cartas. Usando modo básico.",
-                "type": "normal",
-                "options": [
-                    {
-                        "label": "Continuar",
-                        "effect": { "popularidad": 0, "economia": 0, "orden": 0, "crisis": 0 }
-                    }
-                ]
-            }
-        ];
-    }
-}
-
-// Estado del juego
 let gameState = {
     popularidad: 50,
     economia: 50,
     orden: 50,
-    crisis: 50,
+    imagen: 50,  // Mapped from "crisis" field in JSON
     day: 1,
     record: localStorage.getItem('reignsRecord') || 0,
-    pendingEvents: [],
-    stableDays: 0
+    gameActive: false,
+    handlingChoice: false
 };
 
-// Elementos DOM
-const startScreen = document.getElementById('start-screen');
-const gameScreen = document.getElementById('game-screen');
-const endScreen = document.getElementById('end-screen');
-const card = document.getElementById('card');
-const cardText = document.getElementById('card-text');
-const swipeFeedback = document.getElementById('swipe-feedback');
-const feedbackText = document.getElementById('feedback-text');
-const leftBtn = document.getElementById('left-btn');
-const rightBtn = document.getElementById('right-btn');
-const toast = document.getElementById('toast');
-const startBtn = document.getElementById('start-btn');
-const restartBtn = document.getElementById('restart-btn');
-
-// Variables para drag
+let currentCard = null;
 let isDragging = false;
 let startX = 0;
 let currentX = 0;
 
-// Inicialización
-startBtn.addEventListener('click', startGame);
-restartBtn.addEventListener('click', restartGame);
-leftBtn.addEventListener('click', () => makeChoice(0));
-rightBtn.addEventListener('click', () => makeChoice(1));
+// ============= DOM ELEMENTS =============
 
-// Cargar cartas al iniciar la página
+const introScreen = document.getElementById('intro-screen');
+const gameScreen = document.getElementById('game-screen');
+const endScreen = document.getElementById('end-screen');
+
+const introStartBtn = document.getElementById('intro-start-btn');
+const restartBtn = document.getElementById('restart-btn');
+
+const hudContainer = document.getElementById('hud');
+const cardElement = document.getElementById('card');
+const cardText = document.getElementById('card-text');
+const cardHint = document.getElementById('card-hint');
+const cardButtons = document.getElementById('card-buttons');
+const leftBtn = document.getElementById('left-btn');
+const rightBtn = document.getElementById('right-btn');
+const swipeIndicator = document.getElementById('swipe-indicator');
+const toast = document.getElementById('toast');
+
+// ============= CARD LOADING =============
+
+async function loadCards() {
+    try {
+        const response = await fetch('cards.json');
+        cards = await response.json();
+        if (!Array.isArray(cards)) throw new Error('Invalid cards format');
+    } catch (error) {
+        console.error('Error loading cards:', error);
+        cards = [{
+            id: 'fallback',
+            text: 'Error cargando cartas. Sistema en modo básico.',
+            type: 'normal',
+            options: [{ label: 'Continuar', effect: { popularidad: 0, economia: 0, orden: 0, crisis: 0 } }]
+        }];
+    }
+}
+
+// ============= INITIALIZATION =============
+
 document.addEventListener('DOMContentLoaded', async () => {
     await loadCards();
+    setupEventListeners();
+    showScreen('intro');
 });
 
-// Controles de teclado
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') makeChoice(0);
-    else if (e.key === 'ArrowRight') makeChoice(1);
-});
+function setupEventListeners() {
+    // Intro
+    introStartBtn.addEventListener('click', startGame);
+    
+    // Game
+    restartBtn.addEventListener('click', restartGame);
+    leftBtn.addEventListener('click', () => makeChoice(0));
+    rightBtn.addEventListener('click', () => makeChoice(1));
+    
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') makeChoice(0);
+        if (e.key === 'ArrowRight') makeChoice(1);
+    });
+    
+    // Drag & Swipe
+    cardElement.addEventListener('mousedown', startDrag);
+    cardElement.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+}
 
-// Drag & Swipe
-card.addEventListener('mousedown', startDrag);
-card.addEventListener('touchstart', startDrag, { passive: false });
+// ============= SCREEN MANAGEMENT =============
 
-document.addEventListener('mousemove', drag);
-document.addEventListener('touchmove', drag, { passive: false });
+function showScreen(screenName) {
+    introScreen.classList.toggle('active', screenName === 'intro');
+    gameScreen.classList.toggle('active', screenName === 'game');
+    endScreen.classList.toggle('active', screenName === 'end');
+}
 
-document.addEventListener('mouseup', endDrag);
-document.addEventListener('touchend', endDrag);
+// ============= GAME FLOW =============
+
+function startGame() {
+    gameState = {
+        popularidad: 50,
+        economia: 50,
+        orden: 50,
+        imagen: 50,
+        day: 1,
+        record: localStorage.getItem('reignsRecord') || 0,
+        gameActive: true,
+        handlingChoice: false
+    };
+    
+    showScreen('game');
+    renderUI();
+    getNextCard();
+}
+
+function getNextCard() {
+    if (!gameState.gameActive) return;
+    
+    const normalCards = cards.filter(c => c.type === 'normal');
+    const telefonoRojoCards = cards.filter(c => c.type === 'telefono_rojo');
+    
+    let selectedCard;
+    const rand = Math.random();
+    
+    // 10% chance for telefono_rojo after day 5
+    if (rand < 0.1 && gameState.day > 5 && telefonoRojoCards.length > 0) {
+        selectedCard = telefonoRojoCards[Math.floor(Math.random() * telefonoRojoCards.length)];
+        
+        // Apply special telefono_rojo animation to HUD
+        huddisplayFrame = () => {
+            hudContainer.classList.add('telefono-rojo');
+            setTimeout(() => {
+                hudContainer.classList.remove('telefono-rojo');
+            }, 1000);
+        };
+        huddisplayFrame();
+    } else {
+        selectedCard = normalCards[Math.floor(Math.random() * normalCards.length)];
+    }
+    
+    currentCard = selectedCard;
+    renderCard();
+}
+
+// ============= CARD RENDERING =============
+
+function renderCard() {
+    if (!currentCard) return;
+    
+    // Reset
+    cardElement.style.transform = 'translateY(20px) scale(0.95)';
+    cardElement.style.opacity = '0';
+    setTimeout(() => {
+        cardElement.style.transform = 'translateY(0) scale(1)';
+        cardElement.style.opacity = '1';
+    }, 50);
+    
+    // Content
+    cardText.textContent = currentCard.text;
+    cardHint.textContent = currentCard.hint || '';
+    
+    // Buttons
+    if (currentCard.options && currentCard.options.length >= 2) {
+        leftBtn.textContent = currentCard.options[0].label || 'RECHAZAR';
+        leftBtn.classList.add('visible');
+        rightBtn.textContent = currentCard.options[1].label || 'APROBAR';
+        rightBtn.classList.add('visible');
+    }
+}
+
+// ============= DRAG & SWIPE MECHANICS =============
 
 function startDrag(e) {
+    if (gameState.handlingChoice || !gameState.gameActive) return;
     isDragging = true;
-    card.classList.add('dragging');
     startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
     e.preventDefault();
 }
@@ -95,345 +181,238 @@ function drag(e) {
     if (!isDragging) return;
     currentX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
     const deltaX = currentX - startX;
-    card.style.transform = `translateX(${deltaX}px) rotate(${deltaX * 0.01}deg)`;
-
-    // Feedback visual con labels del JSON
-    if (deltaX > 50 && currentCard && currentCard.options && currentCard.options[1]) {
-        swipeFeedback.classList.remove('hidden', 'left');
-        swipeFeedback.classList.add('right');
-        feedbackText.textContent = currentCard.options[1].label.toUpperCase();
-        swipeFeedback.style.opacity = Math.min(deltaX / 100, 1);
-    } else if (deltaX < -50 && currentCard && currentCard.options && currentCard.options[0]) {
-        swipeFeedback.classList.remove('hidden', 'right');
-        swipeFeedback.classList.add('left');
-        feedbackText.textContent = currentCard.options[0].label.toUpperCase();
-        swipeFeedback.style.opacity = Math.min(-deltaX / 100, 1);
+    
+    const maxRotate = 15;
+    const rotate = (deltaX / window.innerWidth) * maxRotate;
+    cardElement.style.transform = `translateX(${deltaX}px) rotateZ(${rotate}deg)`;
+    
+    // Show swipe indicators
+    const threshold = 50;
+    if (Math.abs(deltaX) > threshold) {
+        swipeIndicator.classList.add('visible');
+        if (deltaX > 0) {
+            swipeIndicator.querySelector('.left').style.opacity = '0.3';
+            swipeIndicator.querySelector('.right').style.opacity = Math.min(deltaX / 150, 1);
+        } else {
+            swipeIndicator.querySelector('.right').style.opacity = '0.3';
+            swipeIndicator.querySelector('.left').style.opacity = Math.min(-deltaX / 150, 1);
+        }
     } else {
-        swipeFeedback.classList.add('hidden');
+        swipeIndicator.classList.remove('visible');
     }
+    
     e.preventDefault();
 }
 
 function endDrag(e) {
     if (!isDragging) return;
     isDragging = false;
-    card.classList.remove('dragging');
+    
     const deltaX = currentX - startX;
-
-    if (deltaX > 100) {
+    const threshold = 100;
+    
+    if (deltaX > threshold) {
         makeChoice(1);
-    } else if (deltaX < -100) {
+    } else if (deltaX < -threshold) {
         makeChoice(0);
     } else {
-        card.style.transform = 'translateX(0) rotate(0deg)';
-        swipeFeedback.classList.add('hidden');
+        // Reset
+        cardElement.style.transform = 'translateX(0) rotateZ(0)';
+        swipeIndicator.classList.remove('visible');
     }
 }
 
-// Lógica del juego
-let currentCard = null;
-
-function startGame() {
-    if (cards.length === 0) {
-        console.warn('Cartas no cargadas aún, intentando recargar...');
-        loadCards().then(() => {
-            startScreen.classList.add('hidden');
-            gameScreen.classList.remove('hidden');
-            initGame();
-        });
-        return;
-    }
-    startScreen.classList.add('hidden');
-    gameScreen.classList.remove('hidden');
-    initGame();
-}
-
-function initGame() {
-    gameState = {
-        popularidad: 50,
-        economia: 50,
-        orden: 50,
-        crisis: 50,
-        day: 1,
-        record: localStorage.getItem('reignsRecord') || 0,
-        pendingEvents: [],
-        stableDays: 0
-    };
-    renderUI();
-    getNextCard();
-}
-
-function getNextCard() {
-    // Procesar eventos pendientes
-    gameState.pendingEvents = gameState.pendingEvents.filter(event => {
-        if (event.turn <= gameState.day) {
-            applyEffect(event.effect);
-            showToast(`EVENTO ESPECIAL: ${event.text}`);
-            return false;
-        }
-        return true;
-    });
-
-    // Elegir carta
-    let cardData;
-    const telefonoRojoCards = cards.filter(c => c.type === 'telefono_rojo');
-    const eventoEspecialCards = cards.filter(c => c.type === 'evento_especial');
-    const normalCards = cards.filter(c => c.type === 'normal');
-
-    // Probabilidades: 10% teléfono rojo, 15% evento especial, 75% normal
-    const rand = Math.random();
-    if (rand < 0.1 && gameState.day > 5 && telefonoRojoCards.length > 0) {
-        cardData = telefonoRojoCards[Math.floor(Math.random() * telefonoRojoCards.length)];
-    } else if (rand < 0.25 && gameState.day > 3 && eventoEspecialCards.length > 0) {
-        cardData = eventoEspecialCards[Math.floor(Math.random() * eventoEspecialCards.length)];
-    } else {
-        cardData = normalCards[Math.floor(Math.random() * normalCards.length)];
-    }
-
-    currentCard = cardData;
-    renderCard();
-}
-
-function renderCard() {
-    if (!currentCard) return;
-
-    // Resetear transform
-    card.style.transform = 'translateY(20px) scale(0.9)';
-    card.style.opacity = '0';
-
-    cardText.textContent = currentCard.text;
-
-    // Actualizar textos de los botones con los labels del JSON
-    if (currentCard.options && currentCard.options.length >= 2) {
-        leftBtn.textContent = `❌ ${currentCard.options[0].label}`;
-        rightBtn.textContent = `✅ ${currentCard.options[1].label}`;
-    }
-
-    // Animación entrada
-    setTimeout(() => {
-        card.style.transform = 'translateY(0) scale(1)';
-        card.style.opacity = '1';
-    }, 100);
-}
+// ============= CHOICE HANDLING =============
 
 function makeChoice(optionIndex) {
-    if (!currentCard || !currentCard.options[optionIndex]) return;
-
+    if (gameState.handlingChoice || !gameState.gameActive || !currentCard) return;
+    if (!currentCard.options || !currentCard.options[optionIndex]) return;
+    
+    gameState.handlingChoice = true;
     const option = currentCard.options[optionIndex];
-
-    // Animación salida
-    const exitX = optionIndex === 0 ? -300 : 300;
-    card.style.transform = `translateX(${exitX}px) rotate(${optionIndex === 0 ? -15 : 15}deg)`;
-    card.style.opacity = '0';
-
-    // Shake
-    document.body.classList.add('shake');
-    setTimeout(() => document.body.classList.remove('shake'), 500);
-
-    // Aplicar efecto
-    applyEffect(option.effect);
-
-    // Riesgo
-    if (option.risk > 0 && Math.random() * 100 < option.risk) {
-        endGame('Despido Inmediato', 'El líder no tolera tu desobediencia.', 'Fuiste removido del cargo por insubordinación.');
-        return;
-    }
-
-    // Evento especial (nuevo sistema)
-    if (option.specialEvent) {
-        const specialEvent = option.specialEvent;
-        gameState.pendingEvents.push({
-            turn: gameState.day + specialEvent.delay,
-            text: specialEvent.text,
-            effect: specialEvent.effect,
-            type: specialEvent.type
-        });
-        showToast(`Evento programado: ${specialEvent.type} en ${specialEvent.delay} días`);
-    }
-
-    gameState.day++;
-    checkGameOver();
-    if (!checkGameOver()) {
-        setTimeout(getNextCard, 500);
-    }
-    renderUI();
+    
+    // Exit animation
+    const exitX = optionIndex === 0 ? -400 : 400;
+    const exitRotate = optionIndex === 0 ? -20 : 20;
+    cardElement.style.transform = `translateX(${exitX}px) rotateZ(${exitRotate}deg)`;
+    cardElement.style.opacity = '0';
+    
+    setTimeout(() => {
+        // Apply effect
+        applyEffect(option.effect);
+        
+        // Update game state
+        gameState.day++;
+        
+        // Check win/lose conditions
+        if (checkGameOver()) {
+            return;
+        }
+        
+        // Next card
+        gameState.handlingChoice = false;
+        getNextCard();
+        renderUI();
+    }, 400);
 }
+
+// ============= EFFECTS & STATE MANAGEMENT =============
 
 function applyEffect(effect) {
     if (!effect) return;
-
-    const difficulty = 1 + Math.floor(gameState.day / 10) * 0.5;
-    const stats = ['popularidad', 'economia', 'orden', 'crisis'];
-
-    stats.forEach(stat => {
-        if (effect.hasOwnProperty(stat)) {
-            const change = Math.round(effect[stat] * difficulty);
-            gameState[stat] = Math.max(0, Math.min(100, gameState[stat] + change));
+    
+    // For each stat, apply effect while respecting JSON field names
+    // JSON uses "crisis", we display as "imagen"
+    const stats = {
+        'popularidad': 'popularidad',
+        'economia': 'economia',
+        'orden': 'orden',
+        'crisis': 'imagen'  // Map JSON field to game state
+    };
+    
+    Object.entries(stats).forEach(([jsonField, gameField]) => {
+        if (effect.hasOwnProperty(jsonField)) {
+            const change = effect[jsonField];
+            gameState[gameField] = Math.max(0, Math.min(100, gameState[gameField] + change));
         }
     });
-
-    // Toast
-    const effectText = stats.map(stat => effect[stat] ? `${stat}: ${effect[stat] > 0 ? '+' : ''}${effect[stat]}` : '').filter(Boolean).join(', ');
-    if (effectText) showToast(`Efectos: ${effectText}`);
 }
 
 function checkGameOver() {
-    const stats = ['popularidad', 'economia', 'orden', 'crisis'];
-    for (let stat of stats) {
-        if (gameState[stat] <= 0) {
-            let title = 'Colapso Nacional';
-            let reason = '';
-            let detailedReason = '';
-
-            switch (stat) {
-                case 'popularidad':
-                    reason = 'Pierdes las elecciones por falta de apoyo popular.';
-                    detailedReason = `Tu popularidad cayó a ${gameState[stat]}%. El pueblo ya no confía en ti.`;
-                    break;
-                case 'economia':
-                    reason = 'Colapso económico total.';
-                    detailedReason = `La economía se desplomó a ${gameState[stat]}%. La pobreza y el desempleo son masivos.`;
-                    break;
-                case 'orden':
-                    reason = 'Estallido social incontrolable.';
-                    detailedReason = `El orden social cayó a ${gameState[stat]}%. Protestas violentas toman las calles.`;
-                    break;
-                case 'crisis':
-                    reason = 'Cancelación total en redes sociales.';
-                    detailedReason = `Tu crisis de imagen llegó a ${gameState[stat]}%. Los medios te destruyeron.`;
-                    break;
-            }
-            endGame(title, reason, detailedReason);
-            return true;
-        }
-        if (gameState[stat] >= 100) {
-            let title = '', desc = '', detailedDesc = '';
-            switch (stat) {
-                case 'popularidad':
-                    title = 'Victoria Electoral Aplastante';
-                    desc = '¡Eres el político más amado!';
-                    detailedDesc = `Con ${gameState[stat]}% de popularidad, ganas por abrumadora mayoría.`;
-                    break;
-                case 'economia':
-                    title = 'Éxito Económico';
-                    desc = 'La economía florece.';
-                    detailedDesc = `La economía alcanzó ${gameState[stat]}%. Chile es una potencia económica.`;
-                    break;
-                case 'orden':
-                    title = 'Estado Autoritario Total';
-                    desc = 'Sociedad perfectamente controlada.';
-                    detailedDesc = `Con ${gameState[stat]}% de orden, nadie osa cuestionarte.`;
-                    break;
-                case 'crisis':
-                    title = 'Cancelación Total';
-                    desc = 'Las redes te destruyeron.';
-                    detailedDesc = `Tu crisis llegó a ${gameState[stat]}%. Fuiste completamente cancelado.`;
-                    break;
-            }
-            endGame(title, desc, detailedDesc);
-            return true;
-        }
+    // Loss conditions
+    if (gameState.popularidad <= 0) {
+        endGameWithReason(
+            'Derrota Electoral',
+            'Tu popularidad se desplomó completamente.',
+            `Tu popularidad cayó a 0%. El pueblo te rechaza totalmente.`
+        );
+        return true;
     }
-
-    // Final secreto
-    const allStable = stats.every(stat => gameState[stat] >= 40 && gameState[stat] <= 60);
-    if (allStable) {
-        gameState.stableDays++;
-        if (gameState.stableDays >= 30) {
-            endGame('Supervivencia Política', 'Mantuviste el equilibrio. Nadie te ama, pero sigues en el poder.',
-                   `Sobreviviste ${gameState.stableDays} días manteniendo todas las variables entre 40-60%.`);
-            return true;
-        }
-    } else {
-        gameState.stableDays = 0;
+    if (gameState.economia <= 0) {
+        endGameWithReason(
+            'Colapso Económico',
+            'La economía del país se desmoronó.',
+            `La economía alcanzó 0%. El sistema financiero está en ruinas.`
+        );
+        return true;
     }
-
+    if (gameState.orden <= 0) {
+        endGameWithReason(
+            'Caos Social',
+            'El orden público colapsó completamente.',
+            `El orden público llegó a 0%. Las calles están en guerra.`
+        );
+        return true;
+    }
+    if (gameState.imagen <= 0) {
+        endGameWithReason(
+            'Cancelación Total',
+            'Los medios y las redes te han cancelado completamente.',
+            `Medios & Crisis llegó a 0%. Eres el político más despreciado de la historia.`
+        );
+        return true;
+    }
+    
+    // Win conditions
+    if (gameState.popularidad >= 100) {
+        endGameWithReason(
+            'Reelección Aplastante',
+            '¡Ganaste las elecciones por abrumadora mayoría!',
+            `Tu popularidad chegó a 100%. Eres una leyenda política.`
+        );
+        return true;
+    }
+    if (gameState.economia >= 100) {
+        endGameWithReason(
+            'Milagro Económico',
+            'Chile es ahora una potencia económica mundial.',
+            `La economía alcanzó 100%. Todos hablan del "modelo chileno".`
+        );
+        return true;
+    }
+    if (gameState.orden >= 100) {
+        endGameWithReason(
+            'Control Totalitario',
+            'La sociedad está perfectamente bajo control.',
+            `El orden público alcanzó 100%. Nadie cuestiona tu autoridad.`
+        );
+        return true;
+    }
+    if (gameState.imagen >= 100) {
+        endGameWithReason(
+            'Imagen Restaurada',
+            'Los medios vuelven a adorarte.',
+            `Medios & Crisis llegó a 100%. La prensa está completamente de tu lado.`
+        );
+        return true;
+    }
+    
     return false;
 }
 
-function endGame(title, description, detailedReason = '') {
+// ============= END GAME =============
+
+function endGameWithReason(title, description, detailedReason) {
+    gameState.gameActive = false;
+    
     if (gameState.day > gameState.record) {
         gameState.record = gameState.day;
         localStorage.setItem('reignsRecord', gameState.record);
     }
+    
     document.getElementById('end-title').textContent = title;
     document.getElementById('end-description').textContent = description;
-
-    // Mostrar razón detallada si existe
-    const detailedElement = document.getElementById('end-detailed-reason');
-    if (detailedElement && detailedReason) {
-        detailedElement.textContent = detailedReason;
-        detailedElement.style.display = 'block';
-    } else if (detailedElement) {
-        detailedElement.style.display = 'none';
-    }
-
+    document.getElementById('end-reason').textContent = detailedReason;
+    document.getElementById('end-reason').classList.remove('hidden');
     document.getElementById('final-days').textContent = gameState.day;
     document.getElementById('record').textContent = gameState.record;
-    gameScreen.classList.add('hidden');
-    endScreen.classList.remove('hidden');
+    
+    showScreen('end');
 }
 
+function restartGame() {
+    showScreen('intro');
+}
+
+// ============= UI RENDERING =============
+
 function renderUI() {
+    // Update HUD values
     document.getElementById('popularidad-value').textContent = gameState.popularidad;
     document.getElementById('economia-value').textContent = gameState.economia;
     document.getElementById('orden-value').textContent = gameState.orden;
-    document.getElementById('crisis-value').textContent = gameState.crisis;
+    document.getElementById('crisis-value').textContent = gameState.imagen;  // Display imagen
     document.getElementById('day-count').textContent = gameState.day;
-
-    updateBar('popularidad-bar', gameState.popularidad);
-    updateBar('economia-bar', gameState.economia);
-    updateBar('orden-bar', gameState.orden);
-    updateBar('crisis-bar', gameState.crisis);
+    
+    // Update bars
+    updateHUDBar('popularidad-bar', gameState.popularidad);
+    updateHUDBar('economia-bar', gameState.economia);
+    updateHUDBar('orden-bar', gameState.orden);
+    updateHUDBar('crisis-bar', gameState.imagen);  // Use imagen for display
 }
 
-function updateBar(barId, value) {
+function updateHUDBar(barId, value) {
     const bar = document.getElementById(barId);
-    bar.style.width = `${value}%`;
-    if (value < 30) bar.style.backgroundColor = 'var(--accent-red)';
-    else if (value < 70) bar.style.backgroundColor = 'var(--accent-yellow)';
-    else bar.style.backgroundColor = 'var(--accent-green)';
+    if (!bar) return;
+    
+    // Update CSS variable for width (used by ::before pseudo-element)
+    bar.style.setProperty('--bar-percentage', `${value}%`);
+    
+    // Apply color based on value
+    bar.classList.remove('danger', 'warning', 'success');
+    if (value < 30) {
+        bar.classList.add('danger');
+    } else if (value < 70) {
+        bar.classList.add('warning');
+    } else {
+        bar.classList.add('success');
+    }
 }
 
 function showToast(message) {
     toast.textContent = message;
     toast.classList.remove('hidden');
-    setTimeout(() => toast.classList.add('hidden'), 3000);
-}
-
-function restartGame() {
-    endScreen.classList.add('hidden');
-    startScreen.classList.remove('hidden');
-}
-
-function renderUI() {
-    document.getElementById('popularidad-value').textContent = gameState.popularidad;
-    document.getElementById('economia-value').textContent = gameState.economia;
-    document.getElementById('orden-value').textContent = gameState.orden;
-    document.getElementById('crisis-value').textContent = gameState.crisis;
-    document.getElementById('day-count').textContent = gameState.day;
-
-    updateBar('popularidad-bar', gameState.popularidad);
-    updateBar('economia-bar', gameState.economia);
-    updateBar('orden-bar', gameState.orden);
-    updateBar('crisis-bar', gameState.crisis);
-}
-
-function updateBar(barId, value) {
-    const bar = document.getElementById(barId);
-    bar.style.width = `${value}%`;
-    if (value < 30) bar.style.backgroundColor = 'var(--accent-red)';
-    else if (value < 70) bar.style.backgroundColor = 'var(--accent-yellow)';
-    else bar.style.backgroundColor = 'var(--accent-green)';
-}
-
-function showToast(message) {
-    toast.textContent = message;
-    toast.classList.remove('hidden');
-    setTimeout(() => toast.classList.add('hidden'), 3000);
-}
-
-function restartGame() {
-    endScreen.classList.add('hidden');
-    startScreen.classList.remove('hidden');
+    setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 3000);
 }

@@ -3,98 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asesores del Poder</title>
+    <title>Asesor del Poder - Simulador Político</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div id="background">
-        <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+    <div id="background" class="background-container">
+        <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" class="city-skyline">
             <defs>
-                <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" style="stop-color:#0b0f1a;stop-opacity:1" />
-                    <stop offset="100%" style="stop-color:#111827;stop-opacity:1" />
+                <linearGradient id="nightSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#0a0e27;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#1a1f3a;stop-opacity:1" />
                 </linearGradient>
             </defs>
-            <rect width="100%" height="100%" fill="url(#sky)"/>
-            <!-- Silueta abstracta de ciudad chilena -->
-            <g fill="#374151" opacity="0.3">
-                <rect x="100" y="400" width="50" height="200"/>
-                <rect x="160" y="350" width="40" height="250"/>
-                <rect x="210" y="300" width="60" height="300"/>
-                <rect x="280" y="320" width="45" height="280"/>
-                <rect x="335" y="280" width="55" height="320"/>
-                <rect x="400" y="360" width="50" height="240"/>
-                <rect x="460" y="340" width="40" height="260"/>
-                <rect x="510" y="290" width="70" height="310"/>
-                <rect x="590" y="330" width="45" height="270"/>
-                <rect x="645" y="270" width="60" height="330"/>
-                <rect x="715" y="380" width="50" height="220"/>
-                <rect x="775" y="310" width="55" height="290"/>
-                <rect x="840" y="350" width="40" height="250"/>
+            <rect width="100%" height="100%" fill="url(#nightSky)"/>
+            <g fill="#2d3748" opacity="0.4">
+                <rect x="50" y="420" width="60" height="180"/><rect x="120" y="380" width="50" height="220"/><rect x="180" y="340" width="70" height="260"/><rect x="270" y="360" width="55" height="240"/><rect x="340" y="300" width="65" height="300"/><rect x="420" y="380" width="60" height="220"/><rect x="495" y="350" width="50" height="250"/><rect x="560" y="310" width="80" height="290"/><rect x="660" y="370" width="55" height="230"/><rect x="730" y="320" width="70" height="280"/><rect x="820" y="400" width="60" height="200"/><rect x="900" y="380" width="50" height="220"/>
             </g>
         </svg>
     </div>
-    <div id="start-screen" class="screen">
-        <div class="logo">
-            <h1>ASESORES DEL PODER</h1>
+
+    <div id="intro-screen" class="screen active">
+        <div class="intro-content">
+            <div class="intro-title"><h1>ASESOR DEL PODER</h1><p class="subtitle">Simulador Político Chileno</p></div>
+            <div class="intro-text">
+                <p class="intro-paragraph"><span class="highlight">Tú eres</span> uno de los principales asesores estratégicos del gobierno.</p>
+                <p class="intro-paragraph"><span class="no-highlight">No eres el presidente.</span></p>
+                <p class="intro-paragraph"><span class="no-highlight">No eres visible.</span></p>
+                <p class="intro-paragraph">Eres quien toma las decisiones <span class="critical">antes de que el país explote</span>.</p>
+                <div class="intro-divider"></div>
+                <p class="intro-paragraph">Chile está bajo un gobierno <span class="critical">altamente polarizado</span>, donde cada decisión puede estabilizar el país o hacerlo colapsar.</p>
+                <p class="intro-paragraph">Tu trabajo es simple:</p>
+                <p class="intro-paragraph main-objective"><span class="highlight">Mantener el poder el mayor tiempo posible...</span></p>
+                <p class="intro-paragraph final-line">aunque el país se esté cayendo a pedazos.</p>
+            </div>
+            <button id="intro-start-btn" class="start-button">Comenzar Gestión</button>
+            <div class="intro-footer"><p>Una sátira política realista basada en decisiones del día a día</p></div>
         </div>
-        <p>Sátira política chilena. Sobrevive como asesor estratégico en un gobierno caótico.</p>
-        <button id="start-btn">Iniciar</button>
     </div>
-    <div id="game-screen" class="screen hidden">
-        <div id="hud">
-            <div class="indicator">
-                <div class="icon">📊</div>
-                <div class="bar-container">
-                    <div class="bar" id="popularidad-bar"></div>
-                </div>
-                <span class="value" id="popularidad-value">50</span>
-            </div>
-            <div class="indicator">
-                <div class="icon">💰</div>
-                <div class="bar-container">
-                    <div class="bar" id="economia-bar"></div>
-                </div>
-                <span class="value" id="economia-value">50</span>
-            </div>
-            <div class="indicator">
-                <div class="icon">🛡️</div>
-                <div class="bar-container">
-                    <div class="bar" id="orden-bar"></div>
-                </div>
-                <span class="value" id="orden-value">50</span>
-            </div>
-            <div class="indicator">
-                <div class="icon">📱</div>
-                <div class="bar-container">
-                    <div class="bar" id="crisis-bar"></div>
-                </div>
-                <span class="value" id="crisis-value">50</span>
-            </div>
-            <div id="days">Día: <span id="day-count">1</span></div>
+
+    <div id="game-screen" class="screen">
+        <div id="hud" class="hud-container">
+            <div class="hud-item"><div class="hud-label">Popularidad</div><div class="hud-bar-wrapper"><div class="hud-bar" id="popularidad-bar"></div><div class="hud-value" id="popularidad-value">50</div></div></div>
+            <div class="hud-item"><div class="hud-label">Economía</div><div class="hud-bar-wrapper"><div class="hud-bar" id="economia-bar"></div><div class="hud-value" id="economia-value">50</div></div></div>
+            <div class="hud-item"><div class="hud-label">Orden Público</div><div class="hud-bar-wrapper"><div class="hud-bar" id="orden-bar"></div><div class="hud-value" id="orden-value">50</div></div></div>
+            <div class="hud-item"><div class="hud-label">Medios & Crisis</div><div class="hud-bar-wrapper"><div class="hud-bar" id="crisis-bar"></div><div class="hud-value" id="crisis-value">50</div></div></div>
+            <div class="hud-day">Día <span id="day-count">1</span></div>
         </div>
-        <div id="card-container">
-            <div id="card">
-                <div id="card-text"></div>
-                <div id="swipe-feedback" class="hidden">
-                    <span id="feedback-text"></span>
-                </div>
-                <div id="card-buttons">
-                    <button id="left-btn">❌ RECHAZAR</button>
-                    <button id="right-btn">✅ ACEPTAR</button>
+        
+        <div id="card-container" class="card-container">
+            <div id="card" class="card">
+                <div class="card-inner">
+                    <div id="card-text" class="card-text"></div>
+                    <div id="card-hint" class="card-hint"></div>
+                    <div id="swipe-indicator" class="swipe-indicator">
+                        <span id="swipe-left" class="swipe-label left">RECHAZAR</span>
+                        <span id="swipe-right" class="swipe-label right">APROBAR</span>
+                    </div>
+                    <div id="card-buttons" class="card-buttons">
+                        <button id="left-btn" class="card-btn left-btn"></button>
+                        <button id="right-btn" class="card-btn right-btn"></button>
+                    </div>
                 </div>
             </div>
         </div>
-        <div id="toast" class="hidden"></div>
+        
+        <div id="toast" class="toast hidden"></div>
     </div>
-    <div id="end-screen" class="screen hidden">
-        <h2 id="end-title"></h2>
-        <p id="end-description"></p>
-        <p id="end-detailed-reason" style="display: none; font-style: italic; margin: 10px 0;"></p>
-        <p>Días en el poder: <span id="final-days"></span></p>
-        <p>Récord: <span id="record"></span></p>
-        <button id="restart-btn">Reiniciar</button>
+
+    <div id="end-screen" class="screen">
+        <div class="end-content">
+            <div class="end-header"><h2 id="end-title" class="end-title"></h2><p id="end-description" class="end-description"></p></div>
+            <div id="end-stats" class="end-stats">
+                <div class="end-stat"><span class="stat-label">Días en el poder:</span><span id="final-days" class="stat-value">0</span></div>
+                <div class="end-stat"><span class="stat-label">Récord personal:</span><span id="record" class="stat-value">0</span></div>
+            </div>
+            <div id="end-reason" class="end-reason hidden"></div>
+            <button id="restart-btn" class="restart-button">Nueva Gestión</button>
+        </div>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
